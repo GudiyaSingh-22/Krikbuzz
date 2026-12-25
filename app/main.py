@@ -1,0 +1,96 @@
+import asyncio
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
+from sqlalchemy import select
+
+from app.config import settings
+from app.database import Base, engine, SessionLocal
+from app.models import Match, Inning, User
+from app.routes import router
+from app.security import hash_password
+from app.simulator import publish_one_ball
+
+
+async def simulator_loop():
+    while True:
+        await asyncio.sleep(2)
+        await publish_one_ball()
+
+
+Base.metadata.create_all(bind=engine)
+
+
+def seed_demo():
+    db = SessionLocal()
+    try:
+        match = db.get(Match, "demo")
+        if match is None:
+            match = Match(
+                id="demo",
+                status="live",
+                home_team="India",
+                away_team="Australia",
+                current_innings=1,
+            )
+            db.add(match)
+        inning = db.scalar(
+            select(Inning).where(Inning.match_id == "demo", Inning.innings_number == 1)
+        )
+        if inning is None:
+            db.add(Inning(
+                match_id="demo",
+                innings_number=1,
+                batting_team="India",
+                bowling_team="Australia",
+                status="live",
+            ))
+        admin = db.scalar(select(User).where(User.email == settings.admin_email.lower()))
+        if admin is None:
+            db.add(User(
+                email=settings.admin_email.lower(),
+                password_hash=hash_password(settings.admin_password),
+                name="Administrator",
+                role="admin",
+            ))
+        db.commit()
+    finally:
+        db.close()
+
+
+seed_demo()
+
+
+@asynccontextmanager
+async def lifespan(application: FastAPI):
+    application.state.simulator_task = asyncio.create_task(simulator_loop())
+    yield
+    task = getattr(application.state, "simulator_task", None)
+    if task:
+        task.cancel()
+        try:
+            await task
+        except asyncio.CancelledError:
+            pass
+
+
+app = FastAPI(
+    title="Krikbuzz Live API",
+    version="1.0.0",
+    description="Authoritative live cricket match centre API",
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[origin.strip() for origin in settings.cors_origins.split(",")],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+app.include_router(router)
+
+
+app.mount("/", StaticFiles(directory="app/static", html=True), name="static")

@@ -1,0 +1,11 @@
+batch_id: krikbuzz-live-baseline
+status: complete
+implementation:
+  - "FastAPI application and SQLite persistence"
+  - "Bearer authentication with Argon2 password hashing and role authorization"
+  - "Demo match seeding and continuously running simulator"
+  - "Ball delivery persistence, replay, WebSocket fan-out, and bounded client queues"
+  - "Prediction submission and idempotent over scoring"
+  - "Leaderboard, chat rate limiting, moderation, grounded Ask, and commentary"
+  - "Mobile-first static match centre UI"
+  - "API tests and runtime probes"

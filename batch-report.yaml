@@ -1,0 +1,53 @@
+batch_id: krikbuzz-live-baseline
+status: complete
+required_endpoints:
+  - method: GET
+    path: /api/health
+    status: implemented
+  - method: POST
+    path: /api/auth/signup
+    status: implemented
+  - method: POST
+    path: /api/auth/login
+    status: implemented
+  - method: GET
+    path: /api/matches
+    status: implemented
+  - method: GET
+    path: /api/matches/{id}/balls
+    status: implemented
+  - method: POST
+    path: /api/matches/{id}/predictions
+    status: implemented
+  - method: GET
+    path: /api/matches/{id}/leaderboard
+    status: implemented
+  - method: POST
+    path: /api/matches/{id}/chat
+    status: implemented
+  - method: POST
+    path: /api/matches/{id}/ask
+    status: implemented
+  - method: POST
+    path: /api/matches/{id}/simulate
+    status: implemented
+  - method: WS
+    path: /ws
+    status: implemented
+endpoint_probes:
+  - method: GET
+    path: /api/health
+    status: 200
+    result: PASS
+  - method: GET
+    path: /api/matches
+    status: 200
+    result: PASS
+  - method: GET
+    path: /api/matches/demo/leaderboard
+    status: 200
+    result: PASS
+tests:
+  passed: 4
+  failed: 0
+  skipped: 0
