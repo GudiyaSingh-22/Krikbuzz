@@ -24,6 +24,9 @@ Base.metadata.create_all(bind=engine)
 
 
 def seed_demo():
+    if bool(settings.admin_email) != bool(settings.admin_password):
+        raise RuntimeError("ADMIN_EMAIL and ADMIN_PASSWORD must be configured together")
+
     db = SessionLocal()
     try:
         match = db.get(Match, "demo")
@@ -47,14 +50,16 @@ def seed_demo():
                 bowling_team="Australia",
                 status="live",
             ))
-        admin = db.scalar(select(User).where(User.email == settings.admin_email.lower()))
-        if admin is None:
-            db.add(User(
-                email=settings.admin_email.lower(),
-                password_hash=hash_password(settings.admin_password),
-                name="Administrator",
-                role="admin",
-            ))
+        if settings.admin_email and settings.admin_password:
+            admin_email = settings.admin_email.lower().strip()
+            admin = db.scalar(select(User).where(User.email == admin_email))
+            if admin is None:
+                db.add(User(
+                    email=admin_email,
+                    password_hash=hash_password(settings.admin_password),
+                    name="Administrator",
+                    role="admin",
+                ))
         db.commit()
     finally:
         db.close()

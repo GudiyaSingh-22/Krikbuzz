@@ -4,12 +4,54 @@ from fastapi.testclient import TestClient
 from uuid import uuid4
 
 import pytest
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import sessionmaker
 import app.simulator as simulator
 
+from app import main as main_module
+from app.config import Settings
+from app.database import Base
 from app.main import app
+from app.models import User
 
 
 client = TestClient(app)
+
+
+def test_settings_generate_ephemeral_jwt_key_without_admin_defaults(monkeypatch):
+    for name in ("JWT_SECRET", "ADMIN_EMAIL", "ADMIN_PASSWORD"):
+        monkeypatch.delenv(name, raising=False)
+
+    first = Settings(_env_file=None)
+    second = Settings(_env_file=None)
+
+    assert first.jwt_secret != second.jwt_secret
+    assert first.admin_email is None
+    assert first.admin_password is None
+
+
+def test_seed_demo_does_not_create_admin_without_explicit_credentials(monkeypatch, tmp_path):
+    engine = create_engine(f"sqlite:///{tmp_path / 'seed-check.db'}", connect_args={"check_same_thread": False})
+    Base.metadata.create_all(engine)
+    monkeypatch.setattr(main_module, "SessionLocal", sessionmaker(bind=engine, expire_on_commit=False))
+    monkeypatch.setattr(main_module.settings, "admin_email", None)
+    monkeypatch.setattr(main_module.settings, "admin_password", None)
+
+    try:
+        main_module.seed_demo()
+        with sessionmaker(bind=engine)() as db:
+            admins = db.scalars(select(User).where(User.role == "admin")).all()
+        assert admins == []
+    finally:
+        engine.dispose()
+
+
+def test_seed_demo_rejects_partial_admin_configuration(monkeypatch):
+    monkeypatch.setattr(main_module.settings, "admin_email", "admin@example.test")
+    monkeypatch.setattr(main_module.settings, "admin_password", None)
+
+    with pytest.raises(RuntimeError, match="ADMIN_EMAIL and ADMIN_PASSWORD"):
+        main_module.seed_demo()
 
 
 def test_simulator_waits_for_database_work_on_cancellation(monkeypatch):

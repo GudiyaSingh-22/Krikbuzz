@@ -1,60 +1,86 @@
 # Krikbuzz Live
 
-Krikbuzz Live is a FastAPI live-cricket companion with persistent deliveries, reconnect replay,
-predictions, chat moderation, grounded match Q&A, and a continuously running demo simulator.
+Krikbuzz Live is a FastAPI cricket companion built around one continuously simulated demo match. It provides a live score and delivery feed, fan predictions, a moderated match chat, a leaderboard, and match-data Q&A.
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, data model, and implementation trade-offs.
+
+## Feature status
+
+| Feature | Status |
+| --- | --- |
+| Demo match, persisted score, WebSocket replay, and connection status | Implemented |
+| Ball-by-ball feed with asynchronous deterministic commentary | Implemented |
+| Fan sign-up/login and protected predictions | Implemented |
+| Prediction scoring and leaderboard | Implemented |
+| Authenticated chat, server-side rate limit, and rules-based moderation | Implemented |
+| Match Q&A grounded in stored match facts | Implemented as deterministic fact lookup; no external LLM is configured |
+| Admin simulator controls and status endpoint | Implemented; requires explicit admin credentials |
+| Licensed external cricket feed, external LLM, durable queue, and multi-instance fan-out | Not configured |
+| Public hosted demo URL | Not configured in this repository |
 
 ## Run locally
+
+PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
+Copy-Item .env.example .env
 python -m uvicorn app.main:app --reload --reload-exclude "$PWD\.venv"
 ```
 
-Open `http://127.0.0.1:8000`. API documentation is at `/docs`.
+Open `http://127.0.0.1:8000`. Interactive API docs are at `/docs`.
 
-## Environment
+SQLite is used by default and `krikbuzz.db` is git-ignored. Set `DATABASE_URL` in `.env` to use PostgreSQL. The demo simulator emits a ball every two seconds.
 
-Copy `.env.example` to `.env`. For production, set a strong `JWT_SECRET`, configure explicit
-`CORS_ORIGINS`, and use a PostgreSQL `DATABASE_URL`. SQLite is the default local database.
+## Accounts for testing
 
-The demo admin is created from `ADMIN_EMAIL` and `ADMIN_PASSWORD`.
+- **Fan:** Select **Sign in → Create an account** in the UI. There is intentionally no shared, hard-coded fan password.
+- **Admin:** A fresh database has no admin account. To enable local admin controls, set both `ADMIN_EMAIL` and `ADMIN_PASSWORD` in your untracked `.env` before starting the app. Older ignored `krikbuzz.db` files may contain an account created by a previous version; review or replace old local accounts before sharing that database. Do not publish passwords or reuse production credentials.
 
-## API examples
+For a stable JWT key across restarts or multiple workers, set `JWT_SECRET` in `.env` to a newly generated random value. Without it, the app creates a process-local random key; tokens expire when the process restarts. Never commit `.env`.
 
-- `GET /api/health`
-- `GET /api/matches`
-- `GET /api/matches/demo/balls?since=0`
-- `POST /api/auth/signup` - `{"email":"fan@example.com","password":"Password123","name":"Fan"}`
-- `POST /api/auth/login` - `{"email":"fan@example.com","password":"Password123"}`
-- `POST /api/matches/demo/predictions` - `{"innings":1,"over":1,"bucket":"6-10"}`
-- `GET /api/matches/demo/leaderboard`
-- `POST /api/matches/demo/chat` - `{"text":"Great match"}`
-- `POST /api/matches/demo/ask` - `{"question":"What is the current score?"}`
-- `POST /api/matches/demo/simulate` - admin bearer token, `{"action":"pause"}`
-- `WS /ws?matchId=demo&since=<last_seq>`
+## API and WebSocket contract
 
-## Prediction rules
+These are the route names currently implemented; keep their paths and payload names unchanged:
 
-Predictions lock once the target over starts. Scoring uses the ordered buckets `0-5`, `6-10`,
-and `11+`: exact is 10 points, adjacent is 3 points, otherwise 0. Scoring is idempotent.
-Leaderboard tie handling is points descending, scored prediction count descending, then display
-name ascending.
+| Method | Path | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/health` | Health check |
+| `POST` | `/api/auth/signup` | Register a fan |
+| `POST` | `/api/auth/login` | Return a bearer token and user |
+| `GET` | `/api/matches?since=0` | Demo match feed and current score |
+| `GET` | `/api/matches/{match_id}/balls?since=0` | Deliveries and commentary after a sequence |
+| `GET` | `/api/matches/{match_id}/score` | Current scorecard |
+| `POST` | `/api/matches/{match_id}/predictions` | Submit `{innings, over, bucket}` |
+| `GET` | `/api/matches/{match_id}/leaderboard` | Scored prediction standings |
+| `POST` | `/api/matches/{match_id}/chat` | Submit `{text}` |
+| `POST` | `/api/matches/{match_id}/ask` | Submit `{question}` and return grounded answer facts |
+| `POST` | `/api/matches/{match_id}/simulate` | Admin-only simulator control |
+| `GET` | `/api/admin/status` | Admin-only simulator and connection status |
+| `WS` | `/ws?matchId=demo&since=<last_seq>` | Replay and stream live events |
 
-## Realtime and fallback behavior
+The app exposes HTTP and WebSocket APIs; it does not currently define a separate named-tool interface. If the event brief requires additional endpoint or tool names, compare this list with that brief before submission.
 
-The WebSocket subscribes before replaying persisted balls, then streams live events through bounded
-per-client queues. Clients should store the highest processed `seq` and reconnect with `since`.
-The simulator uses one application task and generates balls every two seconds. Commentary is created
-asynchronously with a neutral pending state and a data-derived generated line. Commentary provider
-failure never blocks score persistence or publication.
+## Rules and trust boundaries
 
-Chat moderation fails closed: abusive or disallowed terms return HTTP 422 and are not broadcast.
-The rolling server-side limit allows five accepted messages per user in ten seconds.
+- Predictions lock when the requested over starts. Buckets are `0-5`, `6-10`, and `11+`; exact predictions earn 10 points, adjacent predictions 3, and other predictions 0.
+- Leaderboard ties are ordered by points descending, scored prediction count descending, then display name ascending.
+- Chat is limited to five messages per user per ten seconds. The current demo moderation uses a local blocked-term list, not an external AI moderation service.
+- Score and Q&A facts come from persisted deliveries. Commentary is a deterministic formatter; Ask the Match is a deterministic fact lookup. Neither currently calls a hosted LLM.
+- AI-generated labels in the UI describe the demo commentary pipeline; do not present it as external generative AI.
 
 ## Tests
 
 ```powershell
 python -m pytest
 ```
+
+## AI usage log
+
+| Date | AI assistance | Validation / review |
+| --- | --- | --- |
+| 2026-12-26 | Copilot-assisted UI work for navigation, fan account forms, recent-delivery insights, and grounded-answer source details; AI also assisted with documentation and configuration hardening. | The existing test suite and JavaScript syntax check passed; a local browser check exercised navigation, account form modes, match pulse, and Q&A. Project-owner review is still required before submission. |
+
+The running application does not use a hosted LLM. Its commentary and Q&A are deterministic, and chat moderation is rules-based.
