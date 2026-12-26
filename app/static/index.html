@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5f1">
+  <meta name="theme-color" content="#143b2b">
   <title>Krikbuzz Live</title>
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=5">
 </head>
 <body>
   <header class="topbar">
@@ -14,7 +14,18 @@
         <span class="brand-mark" aria-hidden="true">K</span>
         <span class="brand-name">krikbuzz<span>LIVE SCORES</span></span>
       </a>
-      <div id="connection" class="status" role="status">Connecting</div>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a href="#feed" data-panel-link="feed" aria-current="page">Live scores</a>
+        <a href="#predict" data-panel-link="predict">Predict</a>
+        <a href="#leaderboard" data-panel-link="leaderboard">Leaderboard</a>
+        <a href="#chat" data-panel-link="chat">Fan chat</a>
+        <a href="#ask" data-panel-link="ask">Ask the match</a>
+      </nav>
+      <div class="topbar-actions">
+        <div id="connection" class="status" role="status">Connecting</div>
+        <button id="account-button" class="account-button" type="button">Sign in</button>
+        <button id="signout-button" class="signout-button" type="button" hidden>Sign out</button>
+      </div>
     </div>
   </header>
 
@@ -56,9 +67,22 @@
       </div>
       <div class="score-card-bottom">
         <span>Ball-by-ball coverage</span>
-        <span class="score-card-live"><span class="live-dot" aria-hidden="true"></span> Live updates</span>
+        <span class="score-card-live"><span class="live-dot" aria-hidden="true"></span><span id="connection-copy">Live updates</span></span>
       </div>
     </section>
+
+    <section class="quick-access" aria-label="Quick access">
+      <strong>Quick access</strong>
+      <a href="#feed" data-panel-link="feed">Follow the live feed</a>
+      <a href="#predict" data-panel-link="predict">Predict an over</a>
+      <a href="#chat" data-panel-link="chat">Join fan chat</a>
+      <a href="#ask" data-panel-link="ask">Ask about the match</a>
+    </section>
+
+    <aside class="trust-note" aria-label="Match data information">
+      <strong>Match facts, not guesswork</strong>
+      <span>Scores come from saved deliveries. AI commentary and answers are labelled and grounded in match data.</span>
+    </aside>
 
     <nav class="tab-bar" role="tablist" aria-label="Match sections">
       <button id="tab-feed" class="tab active" type="button" role="tab" tabindex="0" data-tab="feed" aria-controls="feed" aria-selected="true">Ball feed</button>
@@ -69,11 +93,29 @@
     </nav>
 
     <section id="feed" class="panel active" role="tabpanel" aria-labelledby="tab-feed">
-      <div class="section-heading">
-        <div><p class="eyebrow">THE ACTION</p><h2>Recent deliveries</h2></div>
-        <span class="section-note">Newest first</span>
+      <div class="feed-layout">
+        <div class="feed-main">
+          <div class="section-heading">
+            <div><p class="eyebrow">THE ACTION</p><h2>Recent deliveries</h2></div>
+            <span class="section-note">Newest first</span>
+          </div>
+          <div id="balls" class="timeline"></div>
+        </div>
+        <aside class="feed-sidebar" aria-label="Match insights">
+          <section class="feature-panel momentum-panel">
+            <p class="eyebrow">MATCH PULSE</p>
+            <h2>Last six deliveries</h2>
+            <div id="momentum-balls" class="momentum-balls" aria-label="Recent delivery outcomes"></div>
+            <p id="momentum-summary" class="panel-copy">Waiting for deliveries.</p>
+            <p class="data-note">A descriptive snapshot of recent play, not a result prediction.</p>
+          </section>
+          <section class="feature-panel latest-panel">
+            <p class="eyebrow">LATEST DELIVERY</p>
+            <p id="latest-delivery" class="panel-copy">Waiting for the next ball.</p>
+            <a href="#ask" data-panel-link="ask">Ask about this match</a>
+          </section>
+        </aside>
       </div>
-      <div id="balls" class="timeline"></div>
     </section>
 
     <section id="predict" class="panel" role="tabpanel" aria-labelledby="tab-predict">
@@ -81,6 +123,7 @@
         <p class="eyebrow">YOUR CALL</p>
         <h2>How many runs in the next over?</h2>
         <p id="prediction-status" class="panel-copy">Sign in to submit a prediction.</p>
+        <p id="prediction-account-hint" class="account-hint">Sign in to save your pick and earn leaderboard points.</p>
         <div class="buckets">
           <button type="button" data-bucket="0-5"><strong>0-5</strong><span>runs</span></button>
           <button type="button" data-bucket="6-10"><strong>6-10</strong><span>runs</span></button>
@@ -93,6 +136,7 @@
       <div class="section-heading">
         <div><p class="eyebrow">TOP FANS</p><h2>Leaderboard</h2></div>
       </div>
+      <p class="table-note">Ties are settled by points, scored predictions, then display name.</p>
       <div class="table-wrap">
         <table>
           <thead><tr><th>Rank</th><th>Fan</th><th>Points</th><th>Predictions</th></tr></thead>
@@ -108,7 +152,7 @@
         <div id="chat-stream" class="chat-stream" aria-live="polite"></div>
         <form id="chat-form">
           <label for="chat-text">Message</label>
-          <input id="chat-text" maxlength="500" placeholder="Share your take..." required>
+          <input id="chat-text" maxlength="500" placeholder="Share your take..." autocomplete="off" required>
           <button type="submit">Send message</button>
         </form>
         <p id="chat-feedback" class="feedback" role="alert"></p>
@@ -126,9 +170,42 @@
           <button type="submit">Ask</button>
         </form>
         <div id="answer" class="answer" aria-live="polite"></div>
+        <details id="answer-sources" class="answer-sources" hidden>
+          <summary>Why this answer?</summary>
+          <ul id="answer-facts"></ul>
+        </details>
       </div>
     </section>
   </main>
-  <script src="/app.js?v=3"></script>
+
+  <dialog id="account-dialog" class="account-dialog" aria-labelledby="account-title">
+    <div class="dialog-heading">
+      <div>
+        <p class="eyebrow">FAN ACCOUNT</p>
+        <h2 id="auth-title">Sign in to Krikbuzz</h2>
+      </div>
+      <button id="account-close" class="dialog-close" type="button" aria-label="Close account dialog">×</button>
+    </div>
+    <p id="account-signed-in" class="panel-copy" hidden></p>
+    <form id="auth-form">
+      <div id="name-field" class="auth-field" hidden>
+        <label for="auth-name">Display name</label>
+        <input id="auth-name" maxlength="100" autocomplete="name">
+      </div>
+      <div class="auth-field">
+        <label for="auth-email">Email</label>
+        <input id="auth-email" type="email" autocomplete="email" required>
+      </div>
+      <div class="auth-field">
+        <label for="auth-password">Password</label>
+        <input id="auth-password" type="password" minlength="8" maxlength="128" autocomplete="current-password" required>
+      </div>
+      <p id="auth-feedback" class="feedback" role="alert"></p>
+      <button id="auth-submit" class="auth-submit" type="submit">Sign in</button>
+    </form>
+    <button id="auth-mode-toggle" class="auth-mode-toggle" type="button">New here? Create an account</button>
+  </dialog>
+
+  <script src="/app.js?v=5"></script>
 </body>
 </html>
