@@ -1,1 +1,0 @@
-"""Krikbuzz Live application package."""

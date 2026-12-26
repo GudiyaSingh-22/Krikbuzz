@@ -25,14 +25,15 @@ PowerShell:
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-Copy-Item .env.example .env
+python -m pip install -r BackEnd\requirements.txt
+Copy-Item BackEnd\.env.example BackEnd\.env
+Set-Location BackEnd
 python -m uvicorn app.main:app --reload --reload-exclude "$PWD\.venv"
 ```
 
 Open `http://127.0.0.1:8000`. Interactive API docs are at `/docs`.
 
-SQLite is used by default and `krikbuzz.db` is git-ignored. Set `DATABASE_URL` in `.env` to use PostgreSQL. The demo simulator emits a ball every two seconds.
+The frontend is served from `FrontEnd/static`, and backend code lives in `BackEnd/app`. SQLite is used by default and `BackEnd/krikbuzz.db` is git-ignored. Set `DATABASE_URL` in `BackEnd/.env` to use PostgreSQL. The demo simulator emits a ball every two seconds.
 
 ## Accounts for testing
 
@@ -74,6 +75,7 @@ The app exposes HTTP and WebSocket APIs; it does not currently define a separate
 ## Tests
 
 ```powershell
+Set-Location BackEnd
 python -m pytest
 ```
 

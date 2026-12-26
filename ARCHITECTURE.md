@@ -221,12 +221,12 @@ flowchart TD
 
 ## 4. Target backend application structure
 
-The tree below is a possible future separation, not the current repository layout. The current application is intentionally compact under `app/` with routes, services, models, security, simulator, and realtime manager modules.
+The repository separates the implemented application into `BackEnd/app/` and `FrontEnd/static/`. The backend remains compact, with routes, services, models, security, simulator, and realtime manager modules.
 
 The following structure is the recommended separation of responsibilities for the FastAPI backend:
 
 ```text
-backend/
+BackEnd/
 ├── app/
 │   ├── main.py
 │   ├── core/
@@ -277,6 +277,11 @@ backend/
 ├── pyproject.toml
 ├── requirements.txt
 └── .env.example
+FrontEnd/
+└── static/
+    ├── index.html
+    ├── app.js
+    └── styles.css
 ```
 
 ### Layer responsibilities
@@ -403,7 +408,9 @@ The README's local setup uses a Python virtual environment, installs `requiremen
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r BackEnd\requirements.txt
+Copy-Item BackEnd\.env.example BackEnd\.env
+Set-Location BackEnd
 python -m uvicorn app.main:app --reload --reload-exclude "$PWD\.venv"
 ```
 
@@ -411,7 +418,7 @@ Open `http://127.0.0.1:8000`; API docs are available at `http://127.0.0.1:8000/d
 
 ### Environment configuration
 
-Copy `.env.example` to `.env` and configure the values required by the application. At minimum, production configuration should include:
+Copy `BackEnd/.env.example` to `BackEnd/.env` and configure the values required by the application. At minimum, production configuration should include:
 
 - `DATABASE_URL` — PostgreSQL connection string for production; SQLite may be used locally.
 - `JWT_SECRET` — strong secret used to sign access tokens.
@@ -471,6 +478,7 @@ Tests should validate business correctness and failure recovery, not only succes
 Run the automated suite with:
 
 ```powershell
+Set-Location BackEnd
 python -m pytest
 ```
 
