@@ -2,7 +2,7 @@
 
 Krikbuzz Live is a FastAPI cricket companion built around one continuously simulated demo match. It provides a live score and delivery feed, fan predictions, a moderated match chat, a leaderboard, and match-data Q&A.
 
-See [ARCHITECTURE.md](./ARCHITECTURE.md) for the system diagram, data model, and implementation trade-offs.
+See [architecture.md](./architecture.md) for the system diagram, data model, and implementation trade-offs.
 
 ## Feature status
 
