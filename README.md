@@ -7,8 +7,7 @@ See [architecture.md](./architecture.md) for the system diagram, data model, and
 ## Live deployment
 
 - **Frontend:** [https://krikbuzz-frontend-brown.vercel.app](https://krikbuzz-frontend-brown.vercel.app)
-- **Backend API:** [https://krikbuzz-server-im4x.onrender.com](https://krikbuzz-server-im4x.onrender.com)
-- **Interactive API docs:** [https://krikbuzz-server-im4x.onrender.com/docs](https://krikbuzz-server-im4x.onrender.com/docs)
+- **Backend API (Swagger UI):** [https://krikbuzz-server-im4x.onrender.com/docs](https://krikbuzz-server-im4x.onrender.com/docs)
 
 ## Feature status
 
