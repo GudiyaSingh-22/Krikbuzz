@@ -4,6 +4,12 @@ Krikbuzz Live is a FastAPI cricket companion built around one continuously simul
 
 See [architecture.md](./architecture.md) for the system diagram, data model, and implementation trade-offs.
 
+## Live deployment
+
+- **Frontend:** [https://krikbuzz-frontend-brown.vercel.app](https://krikbuzz-frontend-brown.vercel.app)
+- **Backend API:** [https://krikbuzz-server-im4x.onrender.com](https://krikbuzz-server-im4x.onrender.com)
+- **Interactive API docs:** [https://krikbuzz-server-im4x.onrender.com/docs](https://krikbuzz-server-im4x.onrender.com/docs)
+
 ## Feature status
 
 | Feature | Status |
@@ -16,7 +22,7 @@ See [architecture.md](./architecture.md) for the system diagram, data model, and
 | Match Q&A grounded in stored match facts | Implemented as deterministic fact lookup; no external LLM is configured |
 | Admin simulator controls and status endpoint | Implemented; requires explicit admin credentials |
 | Licensed external cricket feed, external LLM, durable queue, and multi-instance fan-out | Not configured |
-| Public hosted demo URL | Not configured in this repository |
+| Public hosted demo | Frontend and backend are deployed; links above |
 
 ## Run locally
 
