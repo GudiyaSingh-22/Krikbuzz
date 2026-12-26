@@ -1,3 +1,4 @@
+const API_BASE_URL = "https://krikbuzz-server-im4x.onrender.com";
 const matchId = "demo";
 let ws;
 let lastSeq = Number(localStorage.getItem("krikbuzz-last-seq") || 0);
@@ -69,7 +70,7 @@ tabs.forEach((button, index) => {
 });
 
 async function refresh() {
-  const response = await fetch(`/api/matches/${matchId}/balls?since=0`);
+  const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/balls?since=0`);
   if (!response.ok) throw new Error("Unable to load match");
   const data = await response.json();
   renderScore(data.score);
@@ -155,7 +156,7 @@ function renderBall(ball, refreshScore = true) {
   }
   updateMatchPulse();
   if (refreshScore) {
-    fetch(`/api/matches/${matchId}/balls?since=${lastSeq}`).then(r => r.ok && r.json()).then(data => data && renderScore(data.score));
+    fetch(`${API_BASE_URL}/api/matches/${matchId}/balls?since=${lastSeq}`).then(r => r.ok && r.json()).then(data => data && renderScore(data.score));
   }
 }
 
@@ -213,7 +214,7 @@ function updateMatchPulse() {
 
 async function refreshRecentBalls() {
   const since = Math.max(0, lastSeq - 30);
-  const response = await fetch(`/api/matches/${matchId}/balls?since=${since}`);
+  const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/balls?since=${since}`);
   if (!response.ok) throw new Error("Unable to refresh recent deliveries");
   const data = await response.json();
   renderScore(data.score);
@@ -221,8 +222,11 @@ async function refreshRecentBalls() {
 }
 
 function connect() {
-  const protocol = location.protocol === "https:" ? "wss:" : "ws:";
-  ws = new WebSocket(`${protocol}//${location.host}/ws?matchId=${matchId}&since=${lastSeq}`);
+  const wsUrl = new URL("/ws", API_BASE_URL);
+  wsUrl.protocol = "wss:";
+  wsUrl.searchParams.set("matchId", matchId);
+  wsUrl.searchParams.set("since", String(lastSeq));
+  ws = new WebSocket(wsUrl);
   setConnectionState("Catching up");
   ws.onopen = () => setConnectionState("Live");
   ws.onmessage = (event) => {
@@ -250,7 +254,7 @@ function connect() {
 }
 
 async function loadLeaderboard() {
-  const response = await fetch(`/api/matches/${matchId}/leaderboard`);
+  const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/leaderboard`);
   if (!response.ok) throw new Error("Unable to load leaderboard");
   const data = await response.json();
   const body = $("leaderboard-body");
@@ -319,7 +323,7 @@ $("auth-form").addEventListener("submit", async event => {
 
   let response;
   try {
-    response = await fetch(`/api/auth/${endpoint}`, {
+    response = await fetch(`${API_BASE_URL}/api/auth/${endpoint}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -355,7 +359,7 @@ document.querySelectorAll(".buckets button").forEach(button => button.addEventLi
     return;
   }
   try {
-    const response = await fetch(`/api/matches/${matchId}/predictions`, {
+    const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/predictions`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
       body: JSON.stringify({ innings: currentInnings, over: nextOver, bucket: button.dataset.bucket }),
@@ -378,7 +382,7 @@ $("chat-form").addEventListener("submit", async event => {
     return;
   }
   try {
-    const response = await fetch(`/api/matches/${matchId}/chat`, {
+    const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/chat`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": `Bearer ${token}` },
       body: JSON.stringify({ text: $("chat-text").value }),
@@ -402,7 +406,7 @@ $("chat-form").addEventListener("submit", async event => {
 $("ask-form").addEventListener("submit", async event => {
   event.preventDefault();
   try {
-    const response = await fetch(`/api/matches/${matchId}/ask`, {
+    const response = await fetch(`${API_BASE_URL}/api/matches/${matchId}/ask`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question: $("question").value }),
