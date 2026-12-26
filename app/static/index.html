@@ -3,60 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f5f1">
+  <meta name="theme-color" content="#07111f">
   <title>Krikbuzz Live</title>
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=4">
 </head>
 <body>
-  <header class="topbar">
-    <div class="topbar-inner">
-      <a class="brand" href="/" aria-label="Krikbuzz Live home">
-        <span class="brand-mark" aria-hidden="true">K</span>
-        <span class="brand-name">krikbuzz<span>LIVE SCORES</span></span>
-      </a>
-      <div id="connection" class="status" role="status">Connecting</div>
-    </div>
-  </header>
-
   <main class="container">
-    <div class="page-intro">
+    <header class="page-intro">
       <div>
-        <p class="eyebrow">THE MATCH CENTRE</p>
-        <h1>Live cricket, in play.</h1>
+        <p class="eyebrow">LIVE MATCH CENTRE</p>
+        <h1><span id="home-team">India</span> vs <span id="away-team">Australia</span></h1>
       </div>
-      <p class="page-note"><span class="live-dot" aria-hidden="true"></span> Scores update live</p>
-    </div>
+      <div id="connection" class="status" role="status">Connecting</div>
+    </header>
 
     <section class="score-card" aria-live="polite" aria-label="Live match score">
-      <div class="score-card-top">
-        <span class="live-label">LIVE</span>
-        <span class="match-label">DEMO MATCH</span>
-        <span id="innings" class="innings-label">Innings 1</span>
-      </div>
       <div class="score-card-main">
-        <div class="teams">
-          <div class="team-row">
-            <span class="team-mark" aria-hidden="true">H</span>
-            <strong id="home-team">India</strong>
-            <span class="team-side">HOME</span>
-          </div>
-          <div class="team-row">
-            <span class="team-mark away" aria-hidden="true">A</span>
-            <strong id="away-team">Australia</strong>
-            <span class="team-side">AWAY</span>
-          </div>
-        </div>
-        <div class="score-summary">
+        <div class="score-summary" id="innings-summary">
+          <span id="innings" class="innings-label">Innings 1</span>
           <div class="score"><strong id="runs">0</strong><span>/</span><strong id="wickets">0</strong></div>
-          <div class="score-stats">
-            <div><span>Overs</span><strong id="overs">0.0</strong></div>
-            <div><span>Run rate</span><strong id="run-rate">0.00</strong></div>
+          <div class="score-stats" aria-label="Overs and run rate">
+            <span><span id="overs">0.0</span> overs</span>
+            <span aria-hidden="true">·</span>
+            <span>RR <strong id="run-rate">0.00</strong></span>
           </div>
         </div>
-      </div>
-      <div class="score-card-bottom">
-        <span>Ball-by-ball coverage</span>
-        <span class="score-card-live"><span class="live-dot" aria-hidden="true"></span> Live updates</span>
       </div>
     </section>
 
@@ -64,8 +35,8 @@
       <button id="tab-feed" class="tab active" type="button" role="tab" tabindex="0" data-tab="feed" aria-controls="feed" aria-selected="true">Ball feed</button>
       <button id="tab-predict" class="tab" type="button" role="tab" tabindex="-1" data-tab="predict" aria-controls="predict" aria-selected="false">Predict</button>
       <button id="tab-leaderboard" class="tab" type="button" role="tab" tabindex="-1" data-tab="leaderboard" aria-controls="leaderboard" aria-selected="false">Leaderboard</button>
-      <button id="tab-chat" class="tab" type="button" role="tab" tabindex="-1" data-tab="chat" aria-controls="chat" aria-selected="false">Fan chat</button>
-      <button id="tab-ask" class="tab" type="button" role="tab" tabindex="-1" data-tab="ask" aria-controls="ask" aria-selected="false">Ask the match</button>
+      <button id="tab-chat" class="tab" type="button" role="tab" tabindex="-1" data-tab="chat" aria-controls="chat" aria-selected="false">Chat</button>
+      <button id="tab-ask" class="tab" type="button" role="tab" tabindex="-1" data-tab="ask" aria-controls="ask" aria-selected="false">Ask</button>
     </nav>
 
     <section id="feed" class="panel active" role="tabpanel" aria-labelledby="tab-feed">
@@ -129,6 +100,6 @@
       </div>
     </section>
   </main>
-  <script src="/app.js?v=3"></script>
+  <script src="/app.js?v=4"></script>
 </body>
 </html>
